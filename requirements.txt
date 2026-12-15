@@ -1,0 +1,14 @@
+flask
+sqlalchemy
+psycopg2-binary
+redis
+minio
+pandas
+openpyxl
+pydantic-settings
+shapely
+networkx
+numpy
+plotly
+xlrd >= 2.0.1
+fastavro >= 1.9.0

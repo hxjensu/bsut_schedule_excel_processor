@@ -1,0 +1,16 @@
+**
+!Dockerfile
+!requirements-runtime.txt
+!requirements-runtime.lock
+!run.py
+!gunicorn.conf.py
+!src/
+!src/**
+!migrations/
+!migrations/**
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/__pycache__/
+**/*.pyc

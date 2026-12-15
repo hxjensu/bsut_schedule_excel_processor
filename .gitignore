@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+
+# Local credentials must never be added to the processor repository.
+.env
+.env.*
+!.env.example
+
+# Local browser evidence is not release source.
+.playwright*/
+qa-*.png

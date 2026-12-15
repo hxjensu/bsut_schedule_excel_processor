@@ -1,0 +1,240 @@
+﻿{
+  "auditories": {
+    "short_name": "auditories",
+    "columns": [
+      "AudCode",
+      "AudNum",
+      "AudTypeCode",
+      "AudHousing",
+      "AudName",
+      "AudCntPlaceTable",
+      "AudCntPlaceDop",
+      "AudCountWindow",
+      "AudCountDesk",
+      "AudCountChair",
+      "AudCountLamp",
+      "AudVoltage",
+      "AudGroundLoop",
+      "AudVentilation",
+      "AudSignalingFire",
+      "AudSignalingSecurity",
+      "AudEquipment",
+      "AudPower"
+    ]
+  },
+  "auditory_obround_count": {
+    "short_name": "auditory_obround_count",
+    "columns": [
+      "AudCode",
+      "OborudCode",
+      "OborudCount"
+    ]
+  },
+  "housing": {
+    "short_name": "housing",
+    "columns": [
+      "HousingCode",
+      "HousingType",
+      "HousingNumber"
+    ]
+  },
+  "auditory_type": {
+    "short_name": "auditory_type",
+    "columns": [
+      "AudTypeCode",
+      "AudTypeName",
+      "AudZanCode"
+    ]
+  },
+  "housing_types": {
+    "short_name": "housing_types",
+    "columns": [
+      "HousingType",
+      "HousingName",
+      "HousingNameS"
+    ]
+  },
+  "obrounds": {
+    "short_name": "obrounds",
+    "columns": [
+      "OborudCode",
+      "OborudNameL"
+    ]
+  },
+  "discipline_types": {
+    "short_name": "discipline_types",
+    "columns": [
+      "ZanCode",
+      "ZanNameL",
+      "ZanNameS"
+    ]
+  },
+  "student_groups": {
+    "short_name": "student_groups",
+    "columns": [
+      "IdGrup",
+      "SpecCode",
+      "GodBeg"
+    ]
+  },
+  "spacialities": {
+    "short_name": "spacialities",
+    "columns": [
+      "SpecCode",
+      "SpecNameS",
+      "FacCode"
+    ]
+  },
+  "faculties": {
+    "short_name": "faculties",
+    "columns": [
+      "FacCode",
+      "FacNameS",
+      "FacNameLALL"
+    ]
+  },
+  "kafedras": {
+    "short_name": "kafedras",
+    "columns": [
+      "FacCode",
+      "KafCode",
+      "KafNameS",
+      "KafNameL",
+      "KafZav"
+    ]
+  },
+  "teachers": {
+    "short_name": "teachers",
+    "columns": [
+      "PrepCode",
+      "KafCode",
+      "PrepFioF",
+      "PrepFioI",
+      "PrepFioO",
+      "PostCode",
+      "UchStepCode",
+      "UchZvanCode",
+      "Sovm"
+    ]
+  },
+  "teacher_on_kafedras": {
+    "short_name": "teacher_on_kafedras",
+    "columns": [
+      "KafCode",
+      "PrepCode",
+      "PrepFioF",
+      "PrepFioI",
+      "PrepFioO",
+      "PostCode",
+      "rang1code",
+      "rangcode",
+      "STAVKA",
+      "Rabota",
+      "Sovmes",
+      "Shtat",
+      "UVOLEN",
+      "STATUSCODE",
+      "UTV"
+    ]
+  },
+  "post": {
+    "short_name": "post",
+    "columns": [
+      "PostCode",
+      "PostNameS",
+      "PostNameL"
+    ]
+  },
+  "uch_stepen": {
+    "short_name": "uch_stepen",
+    "columns": [
+      "UchStepCode",
+      "UchStepNameL",
+      "UchStepNameS"
+    ]
+  },
+  "uch_zvanie": {
+    "short_name": "uch_zvanie",
+    "columns": [
+      "UchZvanCode",
+      "UchZvanNameL",
+      "UchZvanNames"
+    ]
+  },
+  "workloads": {
+    "short_name": "workloads",
+    "columns": [
+      "KafCode",
+      "sdiscod",
+      "skod",
+      "sem",
+      "Sum_ChLect",
+      "Sum_ChPract",
+      "Sum_Chlab",
+      "Sum_ChSurs",
+      "Sum_ChKr",
+      "Sum_kons",
+      "Sum_ekz",
+      "Sum_zach",
+      "Sum_Rgr",
+      "Sum_Kr",
+      "Sum_Kp",
+      "Sum_Kpr",
+      "sum_kpp",
+      "Sum_Kontr",
+      "Sum_ChUpr",
+      "Sum_ChPpr",
+      "Sum_Gek",
+      "Sum_Vrab",
+      "Sum_magistr",
+      "PrepCode"
+    ]
+  },
+  "discipline": {
+    "short_name": "discipline",
+    "columns": [
+      "DisCode",
+      "DisNameS",
+      "DisNameL"
+    ]
+  },
+  "hours_cohort": {
+    "short_name": "hours_cohort",
+    "match_mode": "subset",
+    "columns": [
+      "GodBeg",
+      "KafCode",
+      "FacCode",
+      "SpCode",
+      "Semestr",
+      "ChLect",
+      "ChLab",
+      "ChPract",
+      "CountWeek",
+      "DisCode"
+    ]
+  },
+  "hours": {
+    "short_name": "hours",
+    "match_mode": "subset",
+    "columns": [
+      "GodBeg",
+      "KafCode",
+      "SpCode",
+      "Semestr",
+      "ChLect",
+      "ChLab",
+      "ChPract",
+      "DisCode"
+    ]
+  },
+  "sp_sp_spec": {
+    "short_name": "sp_sp_spec",
+    "match_mode": "subset",
+    "columns": [
+      "UchGod",
+      "SpCode",
+      "SpecCode"
+    ]
+  }
+}

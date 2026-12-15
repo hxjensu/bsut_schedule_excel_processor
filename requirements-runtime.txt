@@ -1,0 +1,11 @@
+flask
+gunicorn==27.0.1
+sqlalchemy
+psycopg2-binary
+redis
+minio
+pandas
+openpyxl
+pydantic-settings
+xlrd >= 2.0.1
+fastavro >= 1.9.0

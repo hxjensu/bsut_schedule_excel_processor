@@ -1,0 +1,3 @@
+# Exact false positive: the value on this single line is a public Docker image reference,
+# not an API credential. Keep the exception limited to this historical verification line.
+LIVE_UPLOAD_VERIFICATION_2026-10-28.md:generic-api-key:13
