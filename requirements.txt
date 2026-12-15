@@ -10,5 +10,5 @@ shapely
 networkx
 numpy
 plotly
-xlrd >= 2.0.1
+xlrd >= 2.0.2
 fastavro >= 1.9.0
