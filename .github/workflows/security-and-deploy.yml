@@ -121,18 +121,9 @@ jobs:
         id: sanitize_trivy
         if: ${{ always() && hashFiles('trivy-image.json') != '' }}
         run: python3 -c 'import json,pathlib; p=pathlib.Path("trivy-image.json"); d=json.loads(p.read_text()); d.get("Metadata", {}).pop("ImageConfig", None); p.write_text(json.dumps(d, separators=(",", ":")) + "\n")'
-      - name: Docker Scout vulnerability inventory
-        if: ${{ always() && steps.image_build.outcome == 'success' }}
-        continue-on-error: true # PR runners have no production Docker Hub credentials.
-        uses: docker/scout-action@4bbf17a9da65a7b5497361bb407e88cc9548f69c # v1
-        with:
-          command: cves
-          image: local://hxjensu/bsut-schedule-excel-processor:${{ github.sha }}
-          only-severities: critical,high
-          vex-location: ${{ runner.temp }}/milk-schedule-vex
-          vex-author: Milk Schedule security review
-          exit-code: false
-          sarif-file: scout.sarif
+      - name: Defer Docker Scout to the authenticated release job
+        if: ${{ github.event_name == 'pull_request' }}
+        run: echo "PR image checks use Trivy; Docker Scout runs after protected Docker Hub login in the release job."
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         if: ${{ always() && steps.sanitize_trivy.outcome != 'failure' }}
         with:
@@ -212,6 +203,8 @@ jobs:
         uses: docker/scout-action@4bbf17a9da65a7b5497361bb407e88cc9548f69c # v1
         with:
           command: cves
+          dockerhub-user: ${{ secrets.DOCKERHUB_USERNAME }}
+          dockerhub-password: ${{ secrets.DOCKERHUB_TOKEN }}
           image: local://hxjensu/bsut-schedule-excel-processor:sha-${{ github.sha }}
           only-severities: critical,high
           vex-location: ${{ runner.temp }}/milk-schedule-vex
