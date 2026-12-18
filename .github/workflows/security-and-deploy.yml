@@ -153,6 +153,10 @@ jobs:
     needs: [required-checks]
     runs-on: ubuntu-24.04
     environment: production
+    permissions:
+      contents: read
+      id-token: write
+      security-events: write
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -236,6 +240,13 @@ jobs:
           category: excel-trivy-image
       - name: Publish scanned immutable image
         run: docker push "hxjensu/bsut-schedule-excel-processor:sha-${GITHUB_SHA}"
+      - name: Connect to Tailscale for deployment
+        if: ${{ vars.AUTO_DEPLOY == 'true' }}
+        uses: tailscale/github-action@064b10558093f38325e838ddea35486bdc6b1d5c # v4
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          audience: ${{ secrets.TS_AUDIENCE }}
+          tags: tag:bsut-ci
       - name: Deploy Excel worker image
         if: ${{ vars.AUTO_DEPLOY == 'true' }}
         env:
