@@ -220,7 +220,7 @@ jobs:
         if: ${{ always() && hashFiles('trivy-image.json') != '' }}
         run: python3 -c 'import json,pathlib; p=pathlib.Path("trivy-image.json"); d=json.loads(p.read_text()); d.get("Metadata", {}).pop("ImageConfig", None); p.write_text(json.dumps(d, separators=(",", ":")) + "\n")'
       - name: Docker Scout critical/high CVE gate
-        uses: docker/scout-action@4bbf17a9da65a7b5497361bb407e88cc9548f69c # v1
+        uses: docker/scout-action@b265cd48f8a1451d2680815b3e8dc4ed65ee16e7 # v1.30.0
         with:
           command: cves
           dockerhub-user: ${{ secrets.DOCKERHUB_USERNAME }}
