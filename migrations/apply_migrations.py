@@ -5,16 +5,28 @@ Scans SQL files in this directory and applies them in order, recording
 applied filenames in `excel_processor_migrations` table in Postgres.
 
 Usage: set `DATABASE_URL` env var or ensure `.env.local` at project root
-contains `DATABASE_URL=...`, then run this script.
+contains `DATABASE_URL=...`, then run this script. Production deployments may
+provide `DATABASE_URL_FILE` instead of placing the database URL in the process
+environment.
 """
 import os
 import sys
 from pathlib import Path
 import psycopg2
 from sqlalchemy.engine import make_url
+from src.secret_env import load_secret_environment
 
 
 def load_database_url() -> str | None:
+    # Resolve mounted secrets before consulting the environment. This keeps the
+    # migration runner consistent with the application configuration and makes
+    # a configured but unreadable secret fail closed.
+    try:
+        load_secret_environment()
+    except (OSError, ValueError) as exc:
+        print(f"Could not load configured secret files: {type(exc).__name__}", file=sys.stderr)
+        return None
+
     if os.environ.get("DISCOVERY_ENABLED") == "1":
         import discovery
         discovery.wait_for("postgres")
@@ -22,11 +34,12 @@ def load_database_url() -> str | None:
     env = os.environ.get("DATABASE_URL")
     if env:
         return env
-    # Try load from .env.local at project root
+    # Find a local development .env.local without assuming a fixed directory
+    # depth; the Docker image copies this file to /app/migrations.
     here = Path(__file__).resolve()
-    project_root = here.parents[3]
-    env_path = project_root / ".env.local"
-    if not env_path.exists():
+    env_path = next((parent / ".env.local" for parent in here.parents
+                     if (parent / ".env.local").is_file()), None)
+    if env_path is None:
         return None
     with env_path.open("r", encoding="utf-8") as f:
         for line in f:
