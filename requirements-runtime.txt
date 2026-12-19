@@ -8,4 +8,4 @@ pandas
 openpyxl
 pydantic-settings
 xlrd >= 2.0.1
-fastavro >= 1.9.0
+fastavro >= 1.14.0
