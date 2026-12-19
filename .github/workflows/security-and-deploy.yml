@@ -80,7 +80,7 @@ jobs:
           docker run --rm --workdir /repo -v "$GITHUB_WORKSPACE:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.30.1 git --redact --log-opts="$log_opts" .
       - name: SonarQube analysis
         if: ${{ vars.SONAR_HOST_URL != '' }}
-        uses: SonarSource/sonarqube-scan-action@c7ee0f9df90b7aa20e8dcf9695dcfe2e7da5b4f2 # v7.2.1
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
         with:
           args: -Dsonar.qualitygate.wait=true
         env:
