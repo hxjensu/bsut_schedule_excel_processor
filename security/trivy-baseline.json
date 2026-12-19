@@ -1,7 +1,7 @@
 {
-  "baseline_digest": "sha256:c5301daf8a76f38d7aaa94d969763c98b80fed4d58ce74c1447b8bfb7cb7c900",
-  "baseline_reference": "milk-security-audit-excel:gunicorn-fix-20261215",
-  "captured_on": "2026-12-15",
+  "baseline_digest": "sha256:283e6b300c315ec23397e74d506ac3864aca3724860c6ece0fe1f3875eebfd98",
+  "baseline_reference": "bsut-ci-review-excel:fix (local build, not published)",
+  "captured_on": "2026-12-16",
   "entries": [
     {
       "ecosystem": "debian",
@@ -79,6 +79,19 @@
       "risk": "A vulnerable package remains present. Exploitation depends on reachable code paths and attacker-controlled input; this is not treated as a false positive.",
       "severity": "HIGH",
       "vulnerability_id": "CVE-2026-119379"
+    },
+    {
+      "ecosystem": "debian",
+      "expires_on": "2027-01-15",
+      "installed_version": "3.46.1-7+deb13u2",
+      "package": "libsqlite3-0",
+      "rationale": "Debian tracker https://security-tracker.debian.org/tracker/CVE-2026-119586: trixie 3.46.1-7+deb13u2 is vulnerable; fix 3.55.0-1 exists only in unstable on 2026-12-16. The documented exploit requires the sqlite3 command-line .recover output to be piped into sqlite3. No sqlite3 CLI is present in the local runtime image; this image carries libsqlite3-0.",
+      "risk": "The package remains vulnerable in Debian metadata. Direct .recover command injection is not reachable through the library API; a future CLI recovery task or changed image contents would invalidate this assessment.",
+      "remediation": "Review Debian tracker on 2026-12-23 and update the Trixie package when a supported fix ships; remove this exact entry after a clean control scan. Reassess immediately if SQLite CLI or .recover is introduced.",
+      "severity": "HIGH",
+      "vulnerability_id": "CVE-2026-119586",
+      "owner": "service maintainer and security reviewer",
+      "review_on": "2026-12-23"
     },
     {
       "ecosystem": "debian",
@@ -512,6 +525,17 @@
     {
       "ecosystem": "debian",
       "expires_on": "2027-01-15",
+      "installed_version": "1.22.22",
+      "package": "dpkg",
+      "rationale": "Debian tracker (https://security-tracker.debian.org/tracker/CVE-2026-91094) lists dpkg 1.22.22 in Trixie as vulnerable with no fixed Trixie package and classifies this as a minor issue. The issue requires dpkg-source to unpack an attacker-controlled 3.0 (quilt) archive with crafted .pc symlinks and a failing patch. Application request/worker paths do not unpack Debian source archives; this is a time-limited risk acceptance, not a false-positive claim.",
+      "remediation": "Recheck the Debian tracker by 2027-01-15; rebuild on the first supported fixed Trixie package, remove this exact entry, and rerun the image gate.",
+      "risk": "dpkg remains installed and the vulnerable dpkg-source operation could be abused if an attacker can run it on a crafted source archive. Container application paths do not call that operation; keep runtime shells restricted and review immediately if the use case changes.",
+      "severity": "HIGH",
+      "vulnerability_id": "CVE-2026-91094"
+    },
+    {
+      "ecosystem": "debian",
+      "expires_on": "2027-01-15",
       "installed_version": "5.40.1-6+deb13u1",
       "package": "perl-base",
       "rationale": "Trivy 0.77.0 reported no fixed package version in the Debian/vendor metadata at baseline capture; runtime exploitability has not been independently demonstrated.",
@@ -525,6 +549,6 @@
   "image": "excel-processor",
   "scanner": "Trivy 0.77.0",
   "schema_version": 1,
-  "source_commit": "bdd61a5e86c5dc16105085a1ad5ea8f93839bc01",
+  "source_commit": "0d4faa11dd94e65e5ddae889429e5956f4f1b5f7",
   "source_context": "apps/excel_processor"
 }
