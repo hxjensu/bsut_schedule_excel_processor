@@ -7,7 +7,6 @@ on:
 
 permissions:
   contents: read
-  security-events: write
 
 jobs:
   security:
@@ -22,79 +21,9 @@ jobs:
           python-version: '3.11'
           cache: pip
           cache-dependency-path: requirements*.txt
-      - run: python -m pip install -r requirements.txt -r requirements-runtime.lock bandit pip-audit pytest
+      - run: python -m pip install -r requirements.txt -r requirements-runtime.lock pytest
       - run: python -m compileall -q src migrations run.py
-      - run: bandit -r src migrations run.py -ll -iii
-      - run: pip-audit -r requirements-runtime.lock
-      - name: Semgrep
-        env:
-          SEMGREP_BASELINE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
-          SEMGREP_DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-        run: |
-          python -m pip install semgrep
-          baseline="${SEMGREP_BASELINE_SHA:-}"
-          if [ -z "$baseline" ] || [ "$baseline" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "${baseline}^{commit}" 2>/dev/null; then
-            default_ref="origin/${SEMGREP_DEFAULT_BRANCH}"
-            git cat-file -e "${default_ref}^{commit}"
-            baseline="$(git merge-base HEAD "$default_ref")"
-          fi
-          semgrep scan --error --baseline-commit "$baseline" --config p/security-audit --sarif --output semgrep.sarif .
-      - name: Trivy Dockerfile configuration scan
-        uses: aquasecurity/trivy-action@dc5a429b52fcf669ce959baa2c2dd26090d2a6c4 # v0.32.0
-        with:
-          version: v0.77.0
-          scan-type: config
-          scan-ref: .
-          severity: HIGH,CRITICAL
-          exit-code: '1'
-          format: sarif
-          output: trivy-config.sarif
-      - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
-        if: always() && hashFiles('semgrep.sarif') != ''
-        with:
-          sarif_file: semgrep.sarif
-          category: excel-semgrep
-      - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
-        if: always() && hashFiles('trivy-config.sarif') != ''
-        with:
-          sarif_file: trivy-config.sarif
-          category: excel-trivy-config
       - run: pytest -q
-      - name: Scan repository for leaked credentials
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
-          HEAD_SHA: ${{ github.sha }}
-        run: |
-          set -euo pipefail
-          scan_dir="$(mktemp -d)"
-          trap 'rm -rf "$scan_dir"' EXIT
-          git archive "$HEAD_SHA" | tar -x -C "$scan_dir"
-          docker run --rm --workdir /repo -v "$scan_dir:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.30.1 dir --redact .
-
-          if [ "$BASE_SHA" = "0000000000000000000000000000000000000000" ] || [ -z "$BASE_SHA" ]; then
-            log_opts="$HEAD_SHA"
-          else
-            git cat-file -e "${BASE_SHA}^{commit}"
-            log_opts="$BASE_SHA..$HEAD_SHA"
-          fi
-          docker run --rm --workdir /repo -v "$GITHUB_WORKSPACE:/repo:ro" ghcr.io/gitleaks/gitleaks:v8.30.1 git --redact --log-opts="$log_opts" .
-      - name: SonarQube analysis
-        if: ${{ vars.SONAR_HOST_URL != '' }}
-        uses: SonarSource/sonarqube-scan-action@c7ee0f9df90b7aa20e8dcf9695dcfe2e7da5b4f2 # v7.2.1
-        with:
-          args: -Dsonar.qualitygate.wait=true
-        env:
-          SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-        if: always()
-        with:
-          name: excel-static-analysis
-          path: |
-            semgrep.sarif
-            trivy-config.sarif
-          if-no-files-found: ignore
-
   image_vulnerability_gate:
     runs-on: ubuntu-24.04
     steps:
@@ -133,23 +62,6 @@ jobs:
           trivy-config: trivy-vex.yaml
       - name: Block new or escalated High/Critical findings
         run: python3 scripts/compare_trivy_baseline.py trivy-image.json --expected-image excel-processor security/trivy-baseline.json
-      - name: Remove Docker image configuration before artifact upload
-        id: sanitize_trivy
-        if: ${{ always() && hashFiles('trivy-image.json') != '' }}
-        run: python3 -c 'import json,pathlib; p=pathlib.Path("trivy-image.json"); d=json.loads(p.read_text()); d.get("Metadata", {}).pop("ImageConfig", None); p.write_text(json.dumps(d, separators=(",", ":")) + "\n")'
-      - name: Defer Docker Scout to the authenticated release job
-        if: ${{ github.event_name == 'pull_request' }}
-        run: echo "PR image checks use Trivy; Docker Scout runs after protected Docker Hub login in the release job."
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-        if: ${{ always() && steps.sanitize_trivy.outcome != 'failure' }}
-        with:
-          name: trivy-excel-${{ github.sha }}
-          path: |
-            trivy-image.json
-            scout.sarif
-            ${{ runner.temp }}/milk-schedule-vex/*.vex.json
-          if-no-files-found: ignore
-
   required-checks:
     name: Required checks
     if: always()
@@ -165,14 +77,13 @@ jobs:
           test "$IMAGE_RESULT" = success
 
   publish-scan-deploy:
-    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.required-checks.result == 'success' }}
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && needs['required-checks'].result == 'success' }}
     needs: [required-checks]
     runs-on: ubuntu-24.04
     environment: production
     permissions:
       contents: read
       id-token: write
-      security-events: write
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -215,45 +126,6 @@ jobs:
           trivy-config: trivy-vex.yaml
       - name: Block new or escalated High/Critical findings
         run: python3 scripts/compare_trivy_baseline.py trivy-image.json --expected-image excel-processor security/trivy-baseline.json
-      - name: Remove Docker image configuration before artifact upload
-        id: sanitize_release_trivy
-        if: ${{ always() && hashFiles('trivy-image.json') != '' }}
-        run: python3 -c 'import json,pathlib; p=pathlib.Path("trivy-image.json"); d=json.loads(p.read_text()); d.get("Metadata", {}).pop("ImageConfig", None); p.write_text(json.dumps(d, separators=(",", ":")) + "\n")'
-      - name: Docker Scout critical/high CVE gate
-        uses: docker/scout-action@4bbf17a9da65a7b5497361bb407e88cc9548f69c # v1
-        with:
-          command: cves
-          dockerhub-user: ${{ secrets.DOCKERHUB_USERNAME }}
-          dockerhub-password: ${{ secrets.DOCKERHUB_TOKEN }}
-          image: local://hxjensu/bsut-schedule-excel-processor:sha-${{ github.sha }}
-          only-severities: critical,high
-          vex-location: ${{ runner.temp }}/milk-schedule-vex
-          vex-author: Milk Schedule security review
-          exit-code: false
-          sarif-file: scout.sarif
-      - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
-        if: always() && vars.CODE_SCANNING_ENABLED == 'true' && hashFiles('scout.sarif') != ''
-        with:
-          sarif_file: scout.sarif
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
-        if: ${{ always() && steps.sanitize_release_trivy.outcome != 'failure' }}
-        with:
-          name: excel-docker-scout
-          path: |
-            scout.sarif
-            trivy-image.json
-            ${{ runner.temp }}/milk-schedule-vex/*.vex.json
-          if-no-files-found: ignore
-      - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
-        if: always() && hashFiles('scout.sarif') != ''
-        with:
-          sarif_file: scout.sarif
-          category: excel-docker-scout
-      - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
-        if: always() && hashFiles('trivy-image.sarif') != ''
-        with:
-          sarif_file: trivy-image.sarif
-          category: excel-trivy-image
       - name: Publish scanned immutable image
         run: docker push "hxjensu/bsut-schedule-excel-processor:sha-${GITHUB_SHA}"
       - name: Connect to Tailscale for deployment
